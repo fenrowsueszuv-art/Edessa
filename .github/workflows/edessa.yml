@@ -1,0 +1,25 @@
+name: Edessa build
+on: workflow_dispatch
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Adi deyis
+        run: |
+          find app/src -path '*/res/values*' -name '*.xml' -exec sed -i -E 's#(<string name="app_name"[^>]*>)[^<]*(</string>)#\1Edessa\2#' {} +
+          sed -i -E 's#(applicationId *= *)"[^"]*"#\1"com.edessa.music"#' app/build.gradle.kts
+          grep -rq '>Edessa</string>' app/src
+          grep -q 'com.edessa.music' app/build.gradle.kts
+      - name: APK yig
+        run: chmod +x gradlew && ./gradlew :app:assembleUniversalFossDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Edessa-apk
+          path: app/build/outputs/apk/**/*.apk
